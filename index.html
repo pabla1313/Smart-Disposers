@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Disposers Platform</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
+  <!-- Optional: Google Maps API (replace YOUR_API_KEY) -->
+  <!-- <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY"></script> -->
+</head>
+<body>
+  <header class="topbar">
+    <div class="left">
+      <h1>Smart Disposers</h1>
+      <p>Citizen learning, complaints, rewards, and ops in one place.</p>
+    </div>
+    <div class="right">
+      <button id="themeToggle" aria-label="Toggle theme">
+        <span class="material-icons-sharp">brightness_6</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="view-switcher container">
+    <button id="userDashBtn" class="active"><span class="material-icons-sharp">home</span>User</button>
+    <button id="municipalDashBtn"><span class="material-icons-sharp">apartment</span>Municipal</button>
+    <button id="adminDashBtn"><span class="material-icons-sharp">domain</span>Admin</button>
+    <button id="adminAnalyticsBtn"><span class="material-icons-sharp">query_stats</span>Admin Analytics</button>
+  </nav>
+
+  <main>
+    <!-- USER DASHBOARD -->
+    <section id="userDashView" class="view container active">
+      <div class="dashboard-grid">
+        <!-- My Courses -->
+        <div class="card">
+          <h2><span class="material-icons-sharp">school</span>My Courses</h2>
+          <ul id="userCoursesList" class="list"></ul>
+          <div id="courseWorkArea" class="stack">
+            <p>Select a course to view modules, take quiz, and earn XP certificates.</p>
+          </div>
+        </div>
+
+        <!-- Progress -->
+        <div class="card">
+          <h2><span class="material-icons-sharp">military_tech</span>Progress</h2>
+          <p>Level: <span id="uLevel">1</span> | XP: <span id="uXP" class="point-value">0</span></p>
+          <ul id="uBadges" class="list"></ul>
+        </div>
+
+        <!-- Rewards Wallet -->
+        <div class="card">
+          <h2><span class="material-icons-sharp">account_balance_wallet</span>Rewards Wallet</h2>
+          <p>Available Points: <span id="uPoints" class="point-value">0</span></p>
+          <ul id="walletHistory" class="list"></ul>
+        </div>
+
+        <!-- Redeem -->
+        <div class="card">
+          <h2><span class="material-icons-sharp">redeem</span>Redeem</h2>
+          <ul class="list" id="redeemList">
+            <li>
+              <span>5% off Bio-fertilizer (100 pts)</span>
+              <button data-redeem="fert5">Redeem</button>
+            </li>
+            <li>
+              <span>10% off Manure (180 pts)</span>
+              <button data-redeem="manure10">Redeem</button>
+            </li>
+            <li>
+              <span>Free Compost Bin (1000 pts)</span>
+              <button data-redeem="bin1000">Redeem</button>
+            </li>
+          </ul>
+        </div>
+
+        <!-- My Complaints -->
+        <div class="card">
+          <h2><span class="material-icons-sharp">report_problem</span>My Complaints</h2>
+          <form id="myComplaintForm" class="stack">
+            <input id="cmpTitle" placeholder="Title" required/>
+            <input id="cmpLocation" placeholder="Location (optional if geotag)" />
+            <div class="geo-grid">
+              <button type="button" id="geoCapture" class="secondary"><span class="material-icons-sharp">my_location</span>Geotag</button>
+              <span id="geoOut" class="muted">No location captured</span>
+            </div>
+            <div class="file-grid">
+              <input type="file" id="cmpPhoto" accept="image/*" capture="environment"/>
+              <span class="muted">Upload geo‑tagged photo if available</span>
+            </div>
+            <textarea id="cmpDesc" placeholder="Describe the issue" required></textarea>
+            <button type="submit">Submit</button>
+          </form>
+
+          <div class="table-wrapper">
+            <table id="myComplaintsTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Title</th>
+                  <th>Location</th>
+                  <th>Status</th>
+                  <th>Photo</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- News -->
+        <div class="card">
+          <h2><span class="material-icons-sharp">newspaper</span>Latest News</h2>
+          <ul id="newsList" class="list">
+            <li>New rewards for e‑waste recycling launched!</li>
+            <li>Collection schedule updated for the festival season.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- MUNICIPAL DASHBOARD -->
+    <section id="municipalDashView" class="view container">
+      <div class="dashboard-grid">
+        <!-- All Complaints -->
+        <div class="card">
+          <h2><span class="material-icons-sharp">summarize</span>All Complaints</h2>
+          <div class="table-wrapper">
+            <table id="allComplaintsTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>User</th>
+                  <th>Title</th>
+                  <th>Location</th>
+                  <th>Status</th>
+                  <th>Photo</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Live Vehicle Map -->
+        <div class="card">
+          <h2><span class="material-icons-sharp">map</span>Live Vehicle Map</h2>
+          <div id="mapContainer" class="map"></div>
+          <div class="stack" style="margin-top:.5rem">
+            <button id="refreshMap" class="secondary">Refresh Vehicles/Bins</button>
+          </div>
+        </div>
+
+        <!-- Bin Status -->
+        <div class="card">
+          <h2><span class="material-icons-sharp">delete</span>Bin Status & Dispatch</h2>
+          <div class="table-wrapper">
+            <table id="binTable">
+              <thead>
+                <tr>
+                  <th>Bin ID</th>
+                  <th>Location</th>
+                  <th>Fill %</th>
+                  <th>Status</th>
+                  <th>Nearest Vehicle</th>
+                  <th>Dispatch</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Waste Ops -->
+        <div class="card">
+          <h2><span class="material-icons-sharp">precision_manufacturing</span>Waste Ops: Collection → Separation → Transport</h2>
+          <form id="wasteOpsForm" class="stack">
+            <div class="grid-3">
+              <div>
+                <h3>Collected (kg)</h3>
+                <input type="number" id="colPlastic" min="0" placeholder="Plastic"/>
+                <input type="number" id="colMetal" min="0" placeholder="Metal"/>
+                <input type="number" id="colOrganic" min="0" placeholder="Organic"/>
+                <input type="number" id="colGlass" min="0" placeholder="Glass"/>
+                <input type="number" id="colPaper" min="0" placeholder="Paper"/>
+              </div>
+              <div>
+                <h3>Separated (kg)</h3>
+                <input type="number" id="sepPlastic" min="0" placeholder="Plastic"/>
+                <input type="number" id="sepMetal" min="0" placeholder="Metal"/>
+                <input type="number" id="sepOrganic" min="0" placeholder="Organic"/>
+                <input type="number" id="sepGlass" min="0" placeholder="Glass"/>
+                <input type="number" id="sepPaper" min="0" placeholder="Paper"/>
+              </div>
+              <div>
+                <h3>Transport</h3>
+                <select id="plantPlastic"><option>Plastic Plant A</option><option>Plastic Plant B</option></select>
+                <select id="plantMetal"><option>Metal Plant A</option><option>Metal Plant B</option></select>
+                <select id="plantOrganic"><option>Compost Plant A</option><option>Bio-gas Plant B</option></select>
+                <select id="plantGlass"><option>Glass Plant A</option><option>Glass Plant B</option></select>
+                <select id="plantPaper"><option>Paper Mill A</option><option>Paper Mill B</option></select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <button type="button" id="saveCollection" class="secondary">Save Collection</button>
+              <button type="button" id="saveSeparation">Save Separation & Assign Transport</button>
+            </div>
+          </form>
+          <div class="table-wrapper" style="margin-top:.5rem">
+            <table id="wasteOpsTable">
+              <thead>
+                <tr><th>Date</th><th>Collected (kg)</th><th>Separated (kg)</th><th>Transport</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ADMIN DASHBOARD -->
+    <section id="adminDashView" class="view container">
+      <div class="dashboard-grid">
+        <!-- Courses Admin -->
+        <div class="card">
+          <h2><span class="material-icons-sharp">design_services</span>Courses Admin</h2>
+          <form id="courseAdminForm" class="stack">
+            <input id="courseTitle" placeholder="Course title" required/>
+            <input id="courseXP" type="number" min="10" step="10" placeholder="XP (e.g., 50)" required/>
+            <textarea id="courseModules" placeholder="Modules (comma-separated)" required></textarea>
+            <textarea id="courseQuiz" placeholder="Quiz JSON [{q,options:[..],a}]" required></textarea>
+            <button type="submit">Add/Update Course</button>
+          </form>
+          <ul id="adminCourseList" class="list"></ul>
+        </div>
+
+        <!-- Enrollment Analytics (Table) -->
+        <div class="card">
+          <h2><span class="material-icons-sharp">insights</span>Enrollment Analytics</h2>
+          <ul class="list">
+            <li>Total Enrolled: <span id="mEnrolled" class="point-value">0</span></li>
+            <li>Total Completed: <span id="mCompleted" class="point-value">0</span></li>
+            <li>Certificates Issued: <span id="mCertificates" class="point-value">0</span></li>
+          </ul>
+          <div class="table-wrapper">
+            <table id="enrollmentTable">
+              <thead>
+                <tr>
+                  <th>Course</th>
+                  <th>Enrolled</th>
+                  <th>Completed</th>
+                  <th>Certificates</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Announcements -->
+        <div class="card">
+          <h2><span class="material-icons-sharp">campaign</span>Admin Announcements</h2>
+          <form id="adminAnnForm" class="stack">
+            <input id="adminAnnTitle" placeholder="Title" required/>
+            <textarea id="adminAnnBody" placeholder="Message to citizens" required></textarea>
+            <button type="submit">Post Announcement</button>
+          </form>
+          <ul id="adminAnnHistory" class="list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN ANALYTICS -->
+    <section id="adminAnalyticsView" class="view container">
+      <div class="dashboard-grid">
+        <div class="card">
+          <h2><span class="material-icons-sharp">bar_chart</span>Learning Stats</h2>
+          <div class="chart-box"><canvas id="chartEnroll"></canvas></div>
+          <div class="chart-box"><canvas id="chartComplete"></canvas></div>
+        </div>
+
+        <div class="card">
+          <h2><span class="material-icons-sharp">stacked_bar_chart</span>Complaints & Points</h2>
+          <div class="chart-box"><canvas id="chartComplaints"></canvas></div>
+          <div class="chart-box"><canvas id="chartPoints"></canvas></div>
+        </div>
+
+        <div class="card">
+          <h2><span class="material-icons-sharp">monitoring</span>Waste Analytics</h2>
+          <div class="chart-box"><canvas id="chartCollectedByDay"></canvas></div>
+          <div class="chart-box"><canvas id="chartSeparatedByCat"></canvas></div>
+          <div class="chart-box"><canvas id="chartRecycledByDest"></canvas></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Global Modal -->
+  <div id="modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">Confirm</h3>
+        <button id="modalCancel" class="ghost" aria-label="Close">
+          <span class="material-icons-sharp">close</span>
+        </button>
+      </div>
+      <div id="modalContent" class="modal-content"></div>
+      <div class="modal-footer">
+        <button id="modalConfirm">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Certificate Modal -->
+  <div id="certificateModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="certTitle">Completion Certificate</h3>
+        <button id="certClose" class="ghost" aria-label="Close">
+          <span class="material-icons-sharp">close</span>
+        </button>
+      </div>
+      <div id="certificateBody" class="modal-content"></div>
+      <div class="modal-footer">
+        <button id="certDownload">Download</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
